@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Library Management System</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:"Segoe UI", Arial, sans-serif;
+}
+
+/* ===== BODY - LIBRARY BACKGROUND ===== */
+body{
+    height:100vh;
+    overflow:hidden;
+    background:url("https://images.unsplash.com/photo-1521587760476-6c12a4b040da")
+               no-repeat center center/cover;
+    position:relative;
+    transition:0.5s;
+}
+
+/* Dark overlay for readability */
+body::after{
+    content:"";
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:rgba(10,20,30,0.63);
+    top:0;
+    left:0;
+    z-index:-1;
+}
+
+/* ===== FLOATING BOOK ANIMATION ===== */
+body::before{
+    content:"📚 📖 📘 📕 📗";
+    position:absolute;
+    font-size:40px;
+    width:100%;
+    top:100%;
+    animation:floatBooks 25s linear infinite;
+    opacity:0.15;
+}
+
+@keyframes floatBooks{
+    0%{ transform:translateY(0); }
+    100%{ transform:translateY(-120vh); }
+}
+
+/* ===== LIGHT MODE ===== */
+body.light{
+    background:url("https://images.unsplash.com/photo-1495446815901-a7297e633e8d")
+               no-repeat center center/cover;
+}
+
+body.light::after{
+    background:rgba(255,255,255,0.7);
+}
+
+/* ===== OVERLAY ===== */
+.overlay{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    position:relative;
+    animation:fadeIn 1.2s ease;
+    z-index:1;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+/* ===== MENU BUTTON ===== */
+.menu-btn{
+    position:absolute;
+    top:20px;
+    left:25px;
+    font-size:26px;
+    color:white;
+    cursor:pointer;
+    z-index:1001;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    font-weight:600;
+}
+
+.menu-text{
+    font-size:16px;
+    display:none;
+    letter-spacing:1px;
+}
+
+.menu-btn.active .menu-text{
+    display:inline;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar{
+    position:fixed;
+    top:0;
+    left:0;
+    width:250px;
+    height:100%;
+    backdrop-filter:blur(20px);
+    background:linear-gradient(180deg,rgba(30,60,90,0.95),rgba(10,20,30,0.95));
+    padding-top:80px;
+    transform:translateX(-100%);
+    transition:transform 0.4s ease;
+    z-index:1000;
+}
+
+.sidebar.active{
+    transform:translateX(0);
+}
+
+.sidebar a{
+    display:block;
+    padding:15px 25px;
+    color:white;
+    text-decoration:none;
+    font-size:16px;
+    transition:0.3s;
+}
+
+.sidebar a:hover{
+    background:#ffd700;
+    color:black;
+}
+
+.sidebar a.active{
+    background:#ffd700;
+    color:black;
+}
+
+/* CLICK OUTSIDE */
+.overlay-click{
+    position:fixed;
+    top:0;
+    left:0;
+    width:100%;
+    height:100%;
+    background:rgba(0,0,0,0.4);
+    opacity:0;
+    visibility:hidden;
+    transition:0.3s;
+    z-index:900;
+}
+
+.overlay-click.active{
+    opacity:1;
+    visibility:visible;
+}
+
+/* ===== THEME BUTTON ===== */
+.theme-toggle{
+    position:absolute;
+    right:30px;
+    top:20px;
+    padding:8px 18px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    font-weight:600;
+    background:#ffd700;
+}
+
+/* ===== HEADER ===== */
+header{
+    padding-top:60px;
+    text-align:center;
+    font-size:30px;
+    font-weight:800;
+    color:#ffd700;
+}
+
+/* ===== HERO ===== */
+.hero{
+    text-align:center;
+    margin-top:15px;
+    color:white;
+}
+
+.hero h1{
+    font-size:32px;
+    margin-bottom:10px;
+}
+
+.hero p{
+    margin-bottom:20px;
+    color:#ddd;
+}
+
+.hero button{
+    padding:10px 30px;
+    border:none;
+    border-radius:30px;
+    font-weight:600;
+    font-size:15px;
+    cursor:pointer;
+    background:linear-gradient(45deg,#ffd700,#ffae00);
+    transition:0.3s;
+}
+
+.hero button:hover{
+    transform:scale(1.08);
+}
+
+
+.hero button a {
+    text-decoration: none;
+    color: #222; 
+    display: block;
+}
+
+/* ===== CARDS ===== */
+.cards{
+    flex:1;
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:25px;
+    margin:25px 60px;
+    align-content:center;
+}
+
+.card{
+    padding:25px;
+    border-radius:20px;
+    backdrop-filter:blur(20px);
+    background:linear-gradient(145deg,rgba(255,255,255,0.15),rgba(255,255,255,0.05));
+    border:1px solid rgba(255,255,255,0.2);
+    color:white;
+    text-align:center;
+    box-shadow:0 15px 40px rgba(0,0,0,0.6);
+    transition:0.4s;
+    text-decoration:none;
+}
+
+.card:hover{
+    transform:translateY(-10px) scale(1.05);
+}
+
+.card h3{
+    margin-bottom:10px;
+}
+
+.card p{
+    font-size:14px;
+}
+
+/* ===== LIGHT MODE TEXT FIX ===== */
+body.light header,
+body.light .hero,
+body.light .card{
+    color:#222;
+}
+
+body.light .card{
+    background:linear-gradient(145deg,rgba(255,255,255,0.9),rgba(255,255,255,0.6));
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay">
+
+<div class="menu-btn" onclick="toggleMenu()">
+    ☰ <span class="menu-text">MENU</span>
+</div>
+
+<div class="sidebar" id="sidebar">
+    <div style="text-align: center; padding-bottom: 20px; color: #ffd700; font-weight: bold; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 10px;">
+        ADMIN PANEL
+    </div>
+    <a href="home.html">🏠 Home</a>
+    <a href="cataloginguser.php"> Cataloging</a>
+    <a href="periodicaluser.php">Periodical</a>
+    <a href="acquisition.php"> Acquication</a>
+    <hr style="border: 0.1px solid rgba(255,255,255,0.1); margin: 10px 0;">
+    <a href="login.php" onclick="switchPage(this,'Logout Successful')" style="color: #ff6b6b;">🚪 Logout</a>
+</div>
+
+<div class="overlay-click" id="overlayClick" onclick="closeMenu()"></div>
+
+<button class="theme-toggle" onclick="toggleTheme()">🌈 Toggle Theme</button>
+
+<header>📚 LIBRARY MANAGEMENT SYSTEM</header>
+
+<section class="hero">
+<h1 id="welcomeText">Welcome to Library</h1>
+<p>Complete Automation of Library Functions</p>
+<button><a href="cataloginguser.php">Get Started</a></button>
+</section>
+
+<div class="cards">
+<a class="card" href="cataloginguser.php">
+<h3>📘 Cataloguing System</h3>
+<p>Classify Books with Author, Title and Acc No.</p>
+</a>
+
+<a class="card" href="acquisitionuser.php">
+<h3>🛒 Acquisition System</h3>
+<p>New Book Request, Approval and Book Acquisition.</p>
+</a>
+
+<a class="card" href="periodicaluser.php">
+<h3>📰 Periodical System</h3>
+<p>Manage Journals, Magazines and Newspapers.</p>
+</a>
+</div>
+
+</div>
+
+<script>
+function toggleMenu(){
+    let sidebar = document.getElementById("sidebar");
+    let overlay = document.getElementById("overlayClick");
+    let menuBtn = document.querySelector(".menu-btn");
+
+    sidebar.classList.toggle("active");
+    overlay.classList.toggle("active");
+    menuBtn.classList.toggle("active");
+}
+
+function closeMenu(){
+    document.getElementById("sidebar").classList.remove("active");
+    document.getElementById("overlayClick").classList.remove("active");
+    document.querySelector(".menu-btn").classList.remove("active");
+}
+
+function switchPage(element, title){
+    // Sidebar  active class 
+    if(element) {
+        document.querySelectorAll(".sidebar a").forEach(link => link.classList.remove("active"));
+        element.classList.add("active");
+    }
+    
+    document.getElementById("welcomeText").innerText = title;
+
+    let cardsSection = document.querySelector(".cards");
+    if(title === 'Home') {
+        cardsSection.style.visibility = "visible";
+        cardsSection.style.opacity = "1";
+    } else {
+        cardsSection.style.visibility = "hidden";
+        cardsSection.style.opacity = "0";
+    }
+    closeMenu();
+}
+
+function toggleTheme(){
+    document.body.classList.toggle("light");
+}
+
+document.addEventListener("click", function(event){
+    let sidebar = document.getElementById("sidebar");
+    let menuBtn = document.querySelector(".menu-btn");
+
+    if(!sidebar.contains(event.target) && !menuBtn.contains(event.target)){
+        closeMenu();
+    }
+});
+</script>
+
+</body>
+</html>
